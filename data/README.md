@@ -41,6 +41,11 @@ abuse hits are reported as soon as they are observed; other categories are bundl
 into one alert per device each hour. This bundled gzip is the offline fallback used
 when the upstream lists cannot be downloaded.
 
+The runtime refresh also merges the NetAPI list of phishing and scam domains seen
+in the last 48 hours into the `phishing` category
+(`DownloadIntel.detect_extra_sources`). That list is downloaded only and is not
+part of the bundled gzip.
+
 ### Source and format
 
 Built from the `alt-version/<category>-nl.txt` lists of the blocklistproject
@@ -68,6 +73,9 @@ commercial or non-commercial, and by any means.
 
 For more information, please refer to <https://unlicense.org/>
 ```
+
+The NetAPI phishing list (https://netapi.com/compromised-urls/) is licensed under
+**CC BY 4.0**. Falcongate downloads it at runtime and does not redistribute it.
 
 The credential lists are from the SecLists project
 (https://github.com/danielmiessler/SecLists), redistributed here under its

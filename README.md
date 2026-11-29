@@ -31,7 +31,7 @@ Falcongate exists to bring that kind of visibility to everyone else: people, fam
 
 | Threat or activity | How it is detected | Needs |
 |---|---|---|
-| Lookups of known bad domains (malware, ransomware, phishing, fraud, scams and more) | DNS logs checked against [The Block List Project](https://github.com/blocklistproject/Lists), refreshed weekly | Nothing extra |
+| Lookups of known bad domains (malware, ransomware, phishing, fraud, scams and more) | DNS logs checked against [The Block List Project](https://github.com/blocklistproject/Lists) and the [NetAPI phishing list](https://netapi.com/compromised-urls/), refreshed weekly | Nothing extra |
 | Domain Generation Algorithm (DGA) malware | Patterns in a device's DNS lookups | Nothing extra |
 | Malware sending spam | Patterns in a device's DNS lookups | Nothing extra |
 | Port scans and traceroutes on your network | Zeek notices | Nothing extra |

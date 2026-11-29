@@ -51,6 +51,12 @@ class DownloadIntel(threading.Thread):
         self.detect_base_url = 'https://raw.githubusercontent.com/blocklistproject/Lists/master/alt-version'
         self.detect_categories = ['malware', 'ransomware', 'phishing', 'fraud', 'scam',
                                   'abuse', 'crypto', 'drugs', 'gambling', 'vaping']
+        # Extra plain-domain lists, merged into a category right after its
+        # blocklistproject list. NetAPI (CC BY 4.0): phishing and scam domains
+        # seen in the last 48 hours. Downloaded at runtime only, not bundled.
+        self.detect_extra_sources = {
+            'phishing': ['https://netapi.com/api2/netapi-compromised-domains-short.txt'],
+        }
         self.detect_seed = os.path.join(
             os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'detect_domains.csv.gz')
         self.detect_refresh_interval = 604800  # 7 days, in seconds
@@ -285,18 +291,24 @@ class DownloadIntel(threading.Thread):
             return False
 
     def download_detect_domains(self):
-        # Download the plain-domain blocklistproject lists for each category and
-        # build a {domain: category} map. Categories are processed worst-first so
-        # a domain listed in several keeps its most severe category. Returns the
-        # map on success, or None if nothing could be downloaded.
+        # Download the plain-domain blocklistproject lists for each category,
+        # plus any extra lists configured for it, and build a {domain: category}
+        # map. Categories are processed worst-first so a domain listed in several
+        # keeps its most severe category. Returns the map on success, or None if
+        # no blocklistproject list could be downloaded (an extra list alone does
+        # not replace the bundled seed).
         dmap = {}
         downloaded = False
+        sources = []
         for category in self.detect_categories:
-            url = self.detect_base_url + '/' + category + '-nl.txt'
+            sources.append((category, self.detect_base_url + '/' + category + '-nl.txt', True))
+            for url in self.detect_extra_sources.get(category, []):
+                sources.append((category, url, False))
+        for category, url, primary in sources:
             try:
                 response = session.get(url, headers=self.headers, verify=False)
                 if response.status_code == 200 and response.text:
-                    downloaded = True
+                    downloaded = downloaded or primary
                     for line in response.text.splitlines():
                         domain = line.strip()
                         if not domain or domain.startswith('#'):
